@@ -38,6 +38,7 @@ interface SidebarProps {
     ownerEmail?: string
   ) => void;
   currentFileId: string | null;
+  onGoHome?: () => void;
 }
 
 export function Sidebar({
@@ -53,6 +54,7 @@ export function Sidebar({
   onLoadFromDrive,
   onLoadDriveFile,
   currentFileId,
+  onGoHome,
 }: SidebarProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { setOpenMobile } = useSidebar();
@@ -69,14 +71,21 @@ export function Sidebar({
   return (
     <SidebarComponent>
       <SidebarHeader className="p-4">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
+        <button
+          type="button"
+          onClick={() => {
+            onGoHome?.();
+            closeMobile();
+          }}
+          className="flex items-center gap-3 text-left w-full hover:opacity-85 transition-opacity"
+        >
+          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center shrink-0">
             <img src="/logo.png" alt="" />
           </div>
           <span className="font-bold text-xl tracking-tight truncate">
             Speede Sargam Notebook
           </span>
-        </div>
+        </button>
       </SidebarHeader>
 
       <SidebarContent className="p-2">

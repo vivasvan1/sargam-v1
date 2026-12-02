@@ -8,6 +8,7 @@ import { GoogleDriveLoadDialog } from '@/components/google-drive/GoogleDriveLoad
 import { AudioToSargamDialog } from '@/components/audio-transcription/AudioToSargamDialog';
 import { Header } from './components/Header';
 import { NotebookEditor } from './components/NotebookEditor';
+import { NotebooksHome } from './components/NotebooksHome';
 import { PrintNotebook } from './components/PrintNotebook';
 
 // Libs
@@ -39,6 +40,14 @@ import { Analytics } from '@vercel/analytics/react';
 import { Cloud, Loader2 } from 'lucide-react';
 
 // Notebook interfaces imported from types/notebook
+
+const getRouteFromLocation = (): 'home' | 'editor' => {
+  const { pathname, search } = window.location;
+  const params = new URLSearchParams(search);
+  if (params.has('fileId')) return 'editor';
+  if (pathname === '/editor' || pathname === '/notebook') return 'editor';
+  return 'home';
+};
 
 // Load default notebook
 const loadDefaultNotebook = async (): Promise<Notebook> => {
@@ -247,9 +256,41 @@ function App() {
   const [authInitError, setAuthInitError] = useState<string | null>(null);
   const [hasLoadedInitialNotebook, setHasLoadedInitialNotebook] =
     useState(false);
+  const [currentView, setCurrentView] = useState<'home' | 'editor'>(
+    getRouteFromLocation
+  );
   const [isAutoScrolling, setIsAutoScrolling] = useState(false);
   const [autoScrollSpeed, setAutoScrollSpeed] = useState(25);
   const savingContentRef = React.useRef<string | null>(null);
+
+  const navigateTo = React.useCallback(
+    (view: 'home' | 'editor', fileId?: string | null) => {
+      if (view === 'home') {
+        if (window.location.pathname !== '/' || window.location.search) {
+          window.history.pushState({}, '', '/');
+        }
+        setCurrentView('home');
+      } else {
+        const targetUrl = fileId
+          ? `/?fileId=${encodeURIComponent(fileId)}`
+          : '/editor';
+        const currentUrl = `${window.location.pathname}${window.location.search}`;
+        if (currentUrl !== targetUrl) {
+          window.history.pushState({}, '', targetUrl);
+        }
+        setCurrentView('editor');
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setCurrentView(getRouteFromLocation());
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   // Keep the browser document title and OG tags equal to the notebook title.
   useEffect(() => {
@@ -385,13 +426,22 @@ function App() {
     };
 
     const bootstrapNotebook = async () => {
-      setIsLoading(true);
-
       const urlParams = new URLSearchParams(window.location.search);
       const fileId = urlParams.get('fileId');
 
+      if (!fileId && getRouteFromLocation() === 'home') {
+        if (!isCancelled) {
+          setIsLoading(false);
+          setHasLoadedInitialNotebook(true);
+        }
+        return;
+      }
+
+      setIsLoading(true);
+
       try {
         if (fileId) {
+          setCurrentView('editor');
           toast.info('Loading community notebook...');
           const { notebook, entry } = await loadRegistryNotebook(fileId);
 
@@ -414,6 +464,10 @@ function App() {
           toast.success('Loaded community notebook');
           return;
         }
+
+        const defaultNotebook = await loadDefaultNotebook();
+        if (isCancelled) return;
+        applyLoadedNotebook(defaultNotebook, null, false, false);
       } catch (error) {
         console.error('Failed to load initial notebook:', error);
         toast.error(
@@ -596,7 +650,11 @@ function App() {
   ]);
 
   const handleNew = () => {
-    if (window.confirm('Start a new notebook? Unsaved changes will be lost.')) {
+    const shouldConfirm = currentView === 'editor';
+    if (
+      !shouldConfirm ||
+      window.confirm('Start a new notebook? Unsaved changes will be lost.')
+    ) {
       setNotebook({
         imnb_version: 1,
         metadata: { title: 'New Notebook' },
@@ -609,6 +667,7 @@ function App() {
       setActiveCellId(null);
       setIsPublished(false);
       setPublishedOwnerEmail(null);
+      navigateTo('editor');
     }
   };
 
@@ -627,6 +686,7 @@ function App() {
         setLastSavedContent(null);
         setIsPublished(false);
         setPublishedOwnerEmail(null);
+        navigateTo('editor');
         toast.success(`Loaded ${file.name}`);
       } catch (err) {
         console.error('Malformed IMNB file', err);
@@ -861,6 +921,7 @@ function App() {
       setIsPublished(false);
       setPublishedOwnerEmail(null);
     }
+    navigateTo('editor', fileId);
     toast.success(
       publishedStatus
         ? 'Community notebook loaded'
@@ -994,6 +1055,7 @@ function App() {
               onLoadFromDrive={handleLoadFromDrive}
               onLoadDriveFile={handleDriveLoad}
               currentFileId={driveFileId}
+              onGoHome={() => navigateTo('home')}
             />
 
             {isLoading ? (
@@ -1004,6 +1066,21 @@ function App() {
                     Loading notebook...
                   </p>
                 </div>
+              </SidebarInset>
+            ) : currentView === 'home' ? (
+              <SidebarInset className="flex-1 flex flex-col min-w-0 bg-muted/5 overflow-hidden">
+                <NotebooksHome
+                  onLoadNotebook={handleDriveLoad}
+                  onNewNotebook={handleNew}
+                  onOpenLocal={() => fileInputRef.current?.click()}
+                  onResumeEditor={() => navigateTo('editor', driveFileId)}
+                  hasActiveNotebook={
+                    !!driveFileId || notebook.cells.length > 0
+                  }
+                  googleDriveConnected={googleDriveConnected}
+                  onGoogleDriveConnect={handleGoogleDriveConnect}
+                  currentFileId={driveFileId}
+                />
               </SidebarInset>
             ) : (
               <SidebarInset className="flex-1 flex flex-col min-w-0 bg-muted/5 overflow-hidden">
@@ -1019,6 +1096,7 @@ function App() {
                   saveStatus={saveStatus}
                   isReadOnly={isReadOnly}
                   onCreateCopy={handleCreateCopy}
+                  onGoHome={() => navigateTo('home')}
                 />
 
                 <div className="border-b border-border bg-card flex items-center justify-between px-2 sm:px-4 md:px-8 sticky top-0 z-10 shrink-0 shadow-sm gap-0.5 overflow-hidden">
@@ -1051,6 +1129,7 @@ function App() {
                     onPlayCell={handlePlayCell}
                     onPlayAll={handlePlayAll}
                     isPlayingAll={isPlayingAll}
+                    onGoHome={() => navigateTo('home')}
                   />
                 </div>
 

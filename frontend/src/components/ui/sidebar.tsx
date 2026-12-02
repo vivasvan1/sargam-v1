@@ -93,6 +93,80 @@ function SidebarProvider({
     return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open);
   }, [isMobile, setOpen, setOpenMobile]);
 
+  // Mobile swipe gesture: swipe right from left edge to open, swipe left to close.
+  React.useEffect(() => {
+    if (!isMobile) return;
+
+    let touchStartX: number | null = null;
+    let touchStartY: number | null = null;
+    let trackingOpen = false;
+
+    const handleTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) {
+        touchStartX = null;
+        return;
+      }
+
+      const touch = e.touches[0];
+      const target = e.target as HTMLElement | null;
+
+      if (!openMobile) {
+        // Generous 72px left-edge zone to make pulling the drawer effortless
+        if (touch.clientX > 72) {
+          touchStartX = null;
+          return;
+        }
+        if (
+          target?.closest(
+            '[data-no-drawer-swipe], .cm-editor, [data-slot="menubar"]'
+          )
+        ) {
+          touchStartX = null;
+          return;
+        }
+        trackingOpen = true;
+      } else {
+        trackingOpen = false;
+      }
+
+      touchStartX = touch.clientX;
+      touchStartY = touch.clientY;
+    };
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      if (touchStartX === null || touchStartY === null || e.changedTouches.length === 0) {
+        touchStartX = null;
+        touchStartY = null;
+        return;
+      }
+
+      const touch = e.changedTouches[0];
+      const dx = touch.clientX - touchStartX;
+      const dy = touch.clientY - touchStartY;
+
+      touchStartX = null;
+      touchStartY = null;
+
+      // Require clear horizontal swipe intent so vertical scrolling isn't affected
+      if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.25) {
+        return;
+      }
+
+      if (trackingOpen && !openMobile && dx > 45) {
+        setOpenMobile(true);
+      } else if (!trackingOpen && openMobile && dx < -45) {
+        setOpenMobile(false);
+      }
+    };
+
+    document.addEventListener('touchstart', handleTouchStart, { passive: true });
+    document.addEventListener('touchend', handleTouchEnd, { passive: true });
+    return () => {
+      document.removeEventListener('touchstart', handleTouchStart);
+      document.removeEventListener('touchend', handleTouchEnd);
+    };
+  }, [isMobile, openMobile, setOpenMobile]);
+
   // Adds a keyboard shortcut to toggle the sidebar.
   React.useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {

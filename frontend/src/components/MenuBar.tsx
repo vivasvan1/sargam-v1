@@ -53,6 +53,7 @@ interface MenuBarProps {
   onPlayCell?: () => void;
   onPlayAll?: () => void;
   isPlayingAll?: boolean;
+  onGoHome?: () => void;
 }
 
 import { useNotebookSettings } from '../context/NotebookSettingsContext';
@@ -85,6 +86,7 @@ export function MenuBar({
   onPlayCell,
   onPlayAll,
   isPlayingAll,
+  onGoHome,
 }: MenuBarProps) {
   const { open, toggleSidebar } = useSidebar();
   const {
@@ -107,6 +109,14 @@ export function MenuBar({
             File
           </MenubarTrigger>
           <MenubarContent>
+            {onGoHome && (
+              <>
+                <MenubarItem onClick={onGoHome}>
+                  All Notebooks (Home)
+                </MenubarItem>
+                <MenubarSeparator />
+              </>
+            )}
             <MenubarItem onClick={onNew}>
               New Notebook <MenubarShortcut>⌘N</MenubarShortcut>
             </MenubarItem>
