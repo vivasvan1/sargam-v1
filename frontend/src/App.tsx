@@ -1021,7 +1021,7 @@ function App() {
                   onCreateCopy={handleCreateCopy}
                 />
 
-                <div className="border-b border-border bg-card flex items-center justify-between px-4 md:px-8 sticky top-0 z-10 shrink-0 shadow-sm gap-0.5">
+                <div className="border-b border-border bg-card flex items-center justify-between px-2 sm:px-4 md:px-8 sticky top-0 z-10 shrink-0 shadow-sm gap-0.5 overflow-hidden">
                   <MenuBar
                     onNew={handleNew}
                     onOpen={() => fileInputRef.current?.click()}

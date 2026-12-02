@@ -100,10 +100,10 @@ export function MenuBar({
   const [isCustomZoomOpen, setIsCustomZoomOpen] = useState(false);
 
   return (
-    <div className="flex w-full items-center justify-between gap-2">
-      <Menubar className="min-w-0 border-none bg-transparent p-0 shadow-none">
+    <div className="flex w-full min-w-0 items-center justify-between gap-1 sm:gap-2">
+      <Menubar className="min-w-0 flex-1 overflow-x-auto border-none bg-transparent p-0 shadow-none gap-0.5 sm:gap-1">
         <MenubarMenu>
-          <MenubarTrigger className="cursor-pointer font-normal text-sm h-7 px-2 data-[state=open]:bg-muted">
+          <MenubarTrigger className="cursor-pointer font-normal text-xs sm:text-sm h-7 px-1.5 sm:px-2 shrink-0 data-[state=open]:bg-muted">
             File
           </MenubarTrigger>
           <MenubarContent>
@@ -145,7 +145,7 @@ export function MenuBar({
         </MenubarMenu>
 
         <MenubarMenu>
-          <MenubarTrigger className="cursor-pointer font-normal text-sm h-7 px-2 data-[state=open]:bg-muted">
+          <MenubarTrigger className="cursor-pointer font-normal text-xs sm:text-sm h-7 px-1.5 sm:px-2 shrink-0 data-[state=open]:bg-muted">
             Edit
           </MenubarTrigger>
           <MenubarContent>
@@ -171,7 +171,7 @@ export function MenuBar({
         </MenubarMenu>
 
         <MenubarMenu>
-          <MenubarTrigger className="cursor-pointer font-normal text-sm h-7 px-2 data-[state=open]:bg-muted">
+          <MenubarTrigger className="cursor-pointer font-normal text-xs sm:text-sm h-7 px-1.5 sm:px-2 shrink-0 data-[state=open]:bg-muted">
             View
           </MenubarTrigger>
           <MenubarContent>
@@ -251,7 +251,7 @@ export function MenuBar({
         </MenubarMenu>
 
         <MenubarMenu>
-          <MenubarTrigger className="cursor-pointer font-normal text-sm h-7 px-2 data-[state=open]:bg-muted">
+          <MenubarTrigger className="cursor-pointer font-normal text-xs sm:text-sm h-7 px-1.5 sm:px-2 shrink-0 data-[state=open]:bg-muted">
             Play
           </MenubarTrigger>
           <MenubarContent>
@@ -265,7 +265,7 @@ export function MenuBar({
         </MenubarMenu>
 
         <MenubarMenu>
-          <MenubarTrigger className="cursor-pointer font-normal text-sm h-7 px-2 data-[state=open]:bg-muted">
+          <MenubarTrigger className="cursor-pointer font-normal text-xs sm:text-sm h-7 px-1.5 sm:px-2 shrink-0 data-[state=open]:bg-muted">
             Help
           </MenubarTrigger>
           <MenubarContent>
@@ -293,7 +293,7 @@ export function MenuBar({
           variant="ghost"
           size="sm"
           onClick={onToggleAutoScroll}
-          className="h-7 px-2 text-xs"
+          className="h-7 px-1.5 sm:px-2 text-xs"
           aria-label={
             isAutoScrolling ? 'Stop auto-scroll' : 'Start auto-scroll'
           }
@@ -312,13 +312,13 @@ export function MenuBar({
           variant="ghost"
           size="icon-sm"
           onClick={() => setAutoScrollSpeed((speed) => Math.max(5, speed - 5))}
-          className="size-7 text-muted-foreground"
+          className="h-7 w-6 sm:w-7 text-muted-foreground"
           aria-label="Decrease auto-scroll speed"
         >
           <Minus className="size-3.5" />
         </Button>
         <ButtonGroupText
-          className="h-7 min-w-8 justify-center border-y px-1 text-[11px] font-semibold tabular-nums text-muted-foreground"
+          className="h-7 min-w-6 sm:min-w-8 justify-center border-y px-1 text-[11px] font-semibold tabular-nums text-muted-foreground"
           aria-label={`Auto-scroll speed ${autoScrollSpeed}`}
         >
           {autoScrollSpeed}
@@ -328,7 +328,7 @@ export function MenuBar({
           variant="ghost"
           size="icon-sm"
           onClick={() => setAutoScrollSpeed((speed) => Math.min(50, speed + 5))}
-          className="size-7 text-muted-foreground"
+          className="h-7 w-6 sm:w-7 text-muted-foreground"
           aria-label="Increase auto-scroll speed"
         >
           <Plus className="size-3.5" />

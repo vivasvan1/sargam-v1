@@ -69,16 +69,16 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="h-10 border-b border-border bg-card flex items-center justify-between px-4 md:px-8 sticky top-0 z-10 shrink-0 shadow-sm gap-2">
-      <div className='flex items-center gap-2 md:gap-5 w-full'>
+    <header className="h-10 border-b border-border bg-card flex items-center justify-between px-3 sm:px-4 md:px-8 sticky top-0 z-10 shrink-0 shadow-sm gap-2 overflow-hidden">
+      <div className="flex items-center gap-1.5 sm:gap-2 md:gap-5 flex-1 min-w-0">
       <SidebarTrigger
         variant="outline"
-        className="-ml-1 size-7 md:size-7 [&_svg]:size-5 md:[&_svg]:size-4"
+        className="-ml-1 size-7 md:size-7 shrink-0 [&_svg]:size-5 md:[&_svg]:size-4"
       />
 
-      <div className="max-w-4xl flex items-center gap-2 md:gap-4 flex-1 min-w-0 pl-2">
+      <div className="max-w-4xl flex items-center gap-2 md:gap-4 flex-1 min-w-0 pl-1 sm:pl-2">
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 group">
+          <div className="flex items-center gap-1 sm:gap-2 group min-w-0">
             {isEditingTitle && !isReadOnly ? (
               <Input
                 type="text"
@@ -89,13 +89,13 @@ export const Header: React.FC<HeaderProps> = ({
                   if (e.key === 'Enter') setIsEditingTitle(false);
                 }}
                 autoFocus
-                className=""
+                className="h-7 min-w-0"
               />
             ) : (
               <>
                 <h3
                   onDoubleClick={() => !isReadOnly && setIsEditingTitle(true)}
-                  className={`font-bold text-base md:text-base truncate transition-colors ${!isReadOnly ? 'cursor-text hover:text-primary' : ''}`}
+                  className={`font-bold text-sm sm:text-base truncate transition-colors ${!isReadOnly ? 'cursor-text hover:text-primary' : ''}`}
                 >
                   {title || 'Untitled Notebook'}
                 </h3>
@@ -103,6 +103,7 @@ export const Header: React.FC<HeaderProps> = ({
                   <Button
                     variant="ghost"
                     size="icon-sm"
+                    className="shrink-0"
                     onClick={() => setIsEditingTitle(true)}
                   >
                     <Pencil className="w-3 h-3" />
@@ -122,7 +123,7 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       </div>
-      <div className="flex items-center gap-2 md:gap-3">
+      <div className="flex items-center gap-1.5 sm:gap-2 md:gap-3 shrink-0">
         {googleDriveConnected && currentFileId && (
           <span className="text-xs text-muted-foreground flex items-center gap-1">
             <span
