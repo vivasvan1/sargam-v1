@@ -33,7 +33,7 @@ export const Controls = React.memo(function Controls({
   return (
     <div
       className={cn(
-        'flex items-center justify-between px-3 md:px-4 py-2 bg-muted/10 min-w-0 gap-2',
+        'sticky top-0 z-20 flex items-center justify-between px-3 md:px-4 py-2 bg-card min-w-0 gap-2',
         (showVisualizer || showCode) && 'border-b border-border'
       )}
     >

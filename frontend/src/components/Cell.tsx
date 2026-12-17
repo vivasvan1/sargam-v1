@@ -1,3 +1,4 @@
+import React from 'react';
 import { Music2, ChevronRight, Trash2, Link2 } from 'lucide-react';
 import { MusicCell } from './MusicCell';
 import { MarkdownCell } from './MarkdownCell';
@@ -11,15 +12,16 @@ interface CellProps {
   onChange: (newCell: any) => void;
   onDelete: () => void;
   theme: string;
+  onFocus?: () => void;
 }
 
-export function Cell({
+export const Cell = React.memo(function Cell({
   cell,
   onChange,
   onDelete,
   theme,
   onFocus,
-}: CellProps & { onFocus?: () => void }) {
+}: CellProps) {
   const isMusic = cell.cell_type === 'music';
 
   const handleShareLink = () => {
@@ -39,7 +41,7 @@ export function Cell({
   };
 
   return (
-    <div className="group/cell relative bg-card border border-border rounded-xl overflow-hidden shadow-sm hover:shadow-md hover:border-border/80 transition-all duration-300 max-w-full h-full">
+    <div className="group/cell relative bg-card border border-border rounded-xl overflow-clip shadow-sm hover:shadow-md hover:border-border/80 transition-shadow duration-200 max-w-full h-full">
       <div
         onClick={handleHeaderClick}
         className={`px-3 md:px-4 py-0.5 border-b border-border bg-muted/30 flex items-center justify-between min-w-0 ${
@@ -97,4 +99,4 @@ export function Cell({
       </div>
     </div>
   );
-}
+});

@@ -1105,7 +1105,7 @@ export function MusicCell({ cell, onChange, onFocus }: MusicCellProps) {
     lastParsedData?.directives.tala || lastParsedData?.directives.taal;
 
   return (
-    <div className="flex flex-col relative max-w-full overflow-hidden">
+    <div className="flex flex-col relative max-w-full overflow-clip">
       <Controls
         isPlaying={isPlaying}
         onPlay={onPlayButtonClick}

@@ -176,7 +176,7 @@ function AuthGate({
 
           <div className="flex items-center justify-center gap-4 px-4 pt-4 text-xs text-muted-foreground">
             <a
-              href="https://experts.speede.site/licenses/terms"
+              href="https://experts.speede.stream/licenses/terms"
               target="_blank"
               rel="noopener noreferrer"
               className="transition-colors hover:text-foreground"
@@ -185,7 +185,7 @@ function AuthGate({
             </a>
             <span className="text-border">•</span>
             <a
-              href="https://experts.speede.site/licenses/privacy"
+              href="https://experts.speede.stream/licenses/privacy"
               target="_blank"
               rel="noopener noreferrer"
               className="transition-colors hover:text-foreground"
@@ -986,7 +986,7 @@ function App() {
     }
   };
 
-  const { cellControllers, isPlayingAll, startPlayAll, stopPlayAll, setAllMusicCellIds } = usePlaybackStore();
+  const { isPlayingAll, startPlayAll, stopPlayAll, setAllMusicCellIds } = usePlaybackStore();
 
   useEffect(() => {
     const musicCellIds = notebook.cells
@@ -995,18 +995,7 @@ function App() {
     setAllMusicCellIds(musicCellIds);
   }, [notebook.cells, setAllMusicCellIds]);
 
-  const handlePlayCell = () => {
-    if (activeCellId && cellControllers[activeCellId]) {
-      if (isPlayingAll) {
-        stopPlayAll();
-      }
-      cellControllers[activeCellId]();
-    } else {
-      toast.error('No active music cell selected.');
-    }
-  };
-
-  const handlePlayAll = () => {
+  const handlePlayAll = (repeatCount: number = 1) => {
     const musicCellIds = notebook.cells
       .filter((c) => c.cell_type === 'music')
       .map((c) => c.id);
@@ -1021,7 +1010,7 @@ function App() {
       return;
     }
 
-    startPlayAll(musicCellIds);
+    startPlayAll(musicCellIds, undefined, undefined, repeatCount);
   };
 
   const toggleAutoScroll = React.useCallback(() => {
@@ -1126,8 +1115,8 @@ function App() {
                     onToggleAutoScroll={toggleAutoScroll}
                     googleDriveConnected={googleDriveConnected}
                     currentFileId={driveFileId}
-                    onPlayCell={handlePlayCell}
-                    onPlayAll={handlePlayAll}
+                    onPlayAll={() => handlePlayAll(1)}
+                    onPlayAllTwice={() => handlePlayAll(2)}
                     isPlayingAll={isPlayingAll}
                     onGoHome={() => navigateTo('home')}
                   />

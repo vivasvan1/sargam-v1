@@ -207,6 +207,7 @@ export const NotebookEditor: React.FC<NotebookEditorProps> = ({
               key={cell.id}
               id={`cell-${cell.id}`}
               className="relative mb-4 scroll-mt-20 last:mb-0 md:mb-6"
+              style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 300px' }}
             >
               <Cell
                 cell={cell}
@@ -252,13 +253,13 @@ export const NotebookEditor: React.FC<NotebookEditorProps> = ({
             </p>
             <div className="flex gap-4">
               <a
-                href="https://experts.speede.site/licenses/privacy"
+                href="https://experts.speede.stream/licenses/privacy"
                 className="hover:text-primary transition-colors"
               >
                 Privacy Policy
               </a>
               <a
-                href="https://experts.speede.site/licenses/terms"
+                href="https://experts.speede.stream/licenses/terms"
                 className="hover:text-primary transition-colors"
               >
                 Terms and Conditions

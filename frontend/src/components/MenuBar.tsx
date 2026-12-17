@@ -50,8 +50,8 @@ interface MenuBarProps {
 
   googleDriveConnected: boolean;
 
-  onPlayCell?: () => void;
   onPlayAll?: () => void;
+  onPlayAllTwice?: () => void;
   isPlayingAll?: boolean;
   onGoHome?: () => void;
 }
@@ -83,8 +83,8 @@ export function MenuBar({
   onToggleAutoScroll,
   googleDriveConnected,
   currentFileId,
-  onPlayCell,
   onPlayAll,
+  onPlayAllTwice,
   isPlayingAll,
   onGoHome,
 }: MenuBarProps) {
@@ -265,11 +265,11 @@ export function MenuBar({
             Play
           </MenubarTrigger>
           <MenubarContent>
-            <MenubarItem onClick={onPlayCell} disabled={!onPlayCell}>
-              Play Cell
-            </MenubarItem>
             <MenubarItem onClick={onPlayAll} disabled={!onPlayAll}>
               {isPlayingAll ? 'Stop Play All' : 'Play All Cells'}
+            </MenubarItem>
+            <MenubarItem onClick={onPlayAllTwice} disabled={!onPlayAllTwice}>
+              {isPlayingAll ? 'Stop Play All' : 'Play All Cells Twice'}
             </MenubarItem>
           </MenubarContent>
         </MenubarMenu>
@@ -296,54 +296,6 @@ export function MenuBar({
           </MenubarContent>
         </MenubarMenu>
       </Menubar>
-
-      <ButtonGroup className="shrink-0">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={onToggleAutoScroll}
-          className="h-7 px-1.5 sm:px-2 text-xs"
-          aria-label={
-            isAutoScrolling ? 'Stop auto-scroll' : 'Start auto-scroll'
-          }
-        >
-          {isAutoScrolling ? (
-            <Pause className="size-3.5" />
-          ) : (
-            <Play className="size-3.5" />
-          )}
-          <span className="hidden sm:inline">
-            {isAutoScrolling ? 'Stop' : 'Scroll'}
-          </span>
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          onClick={() => setAutoScrollSpeed((speed) => Math.max(5, speed - 5))}
-          className="h-7 w-6 sm:w-7 text-muted-foreground"
-          aria-label="Decrease auto-scroll speed"
-        >
-          <Minus className="size-3.5" />
-        </Button>
-        <ButtonGroupText
-          className="h-7 min-w-6 sm:min-w-8 justify-center border-y px-1 text-[11px] font-semibold tabular-nums text-muted-foreground"
-          aria-label={`Auto-scroll speed ${autoScrollSpeed}`}
-        >
-          {autoScrollSpeed}
-        </ButtonGroupText>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          onClick={() => setAutoScrollSpeed((speed) => Math.min(50, speed + 5))}
-          className="h-7 w-6 sm:w-7 text-muted-foreground"
-          aria-label="Increase auto-scroll speed"
-        >
-          <Plus className="size-3.5" />
-        </Button>
-      </ButtonGroup>
 
       <GlobalZoomDialog
         open={isCustomZoomOpen}

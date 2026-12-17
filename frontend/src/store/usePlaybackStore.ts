@@ -14,7 +14,7 @@ interface PlaybackState {
     isPlayingAll: boolean;
     allMusicCellIds: string[];
     setAllMusicCellIds: (ids: string[]) => void;
-    startPlayAll: (cellIds?: string[], startCellId?: string, startTime?: number) => Promise<void>;
+    startPlayAll: (cellIds?: string[], startCellId?: string, startTime?: number, repeatCount?: number) => Promise<void>;
     stopPlayAll: () => void;
     seekPlayAll: (cellId: string, startTime?: number) => void;
 }
@@ -78,7 +78,7 @@ export const usePlaybackStore = create<PlaybackState>((set, get) => ({
         });
     },
 
-    startPlayAll: async (cellIds?: string[], startCellId?: string, startTime?: number) => {
+    startPlayAll: async (cellIds?: string[], startCellId?: string, startTime?: number, repeatCount: number = 1) => {
         currentPlayAllSession++;
         const thisSession = currentPlayAllSession;
 
@@ -90,62 +90,77 @@ export const usePlaybackStore = create<PlaybackState>((set, get) => ({
 
         set({ isPlayingAll: true, allMusicCellIds: ids });
 
-        let currentIndex = 0;
-        if (startCellId) {
-            const foundIndex = ids.indexOf(startCellId);
-            if (foundIndex !== -1) {
-                currentIndex = foundIndex;
-            }
-        }
-
         let nextStartTime: number | undefined = startTime;
+        const totalPasses = Math.max(1, repeatCount);
 
-        while (currentPlayAllSession === thisSession && currentIndex < ids.length) {
-            const currentIds = get().allMusicCellIds;
-            if (currentIndex >= currentIds.length) break;
-
-            const cellId = currentIds[currentIndex];
-            const playFn = get().cellControllers[cellId];
-
-            if (!playFn) {
-                currentIndex++;
-                nextStartTime = undefined;
-                continue;
-            }
-
-            const timeToStart = nextStartTime;
-            nextStartTime = undefined;
-            pendingSeekTarget = null;
-
-            try {
-                const cellElement = document.getElementById(`cell-${cellId}`);
-                cellElement?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            } catch {
-                /* ignore */
-            }
-
-            const isNatural = await playFn(timeToStart);
-
+        for (let pass = 0; pass < totalPasses; pass++) {
             if (currentPlayAllSession !== thisSession) {
                 break;
             }
 
-            if (pendingSeekTarget) {
-                const target = pendingSeekTarget;
-                pendingSeekTarget = null;
-                const targetIdx = currentIds.indexOf(target.cellId);
-                if (targetIdx !== -1) {
-                    currentIndex = targetIdx;
-                    nextStartTime = target.startTime;
-                    continue;
+            let currentIndex = 0;
+            if (pass === 0 && startCellId) {
+                const foundIndex = ids.indexOf(startCellId);
+                if (foundIndex !== -1) {
+                    currentIndex = foundIndex;
                 }
             }
 
-            if (!isNatural) {
-                break;
+            let stoppedEarly = false;
+
+            while (currentPlayAllSession === thisSession && currentIndex < ids.length) {
+                const currentIds = get().allMusicCellIds;
+                if (currentIndex >= currentIds.length) break;
+
+                const cellId = currentIds[currentIndex];
+                const playFn = get().cellControllers[cellId];
+
+                if (!playFn) {
+                    currentIndex++;
+                    nextStartTime = undefined;
+                    continue;
+                }
+
+                const timeToStart = nextStartTime;
+                nextStartTime = undefined;
+                pendingSeekTarget = null;
+
+                try {
+                    const cellElement = document.getElementById(`cell-${cellId}`);
+                    cellElement?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } catch {
+                    /* ignore */
+                }
+
+                const isNatural = await playFn(timeToStart);
+
+                if (currentPlayAllSession !== thisSession) {
+                    stoppedEarly = true;
+                    break;
+                }
+
+                if (pendingSeekTarget) {
+                    const target = pendingSeekTarget;
+                    pendingSeekTarget = null;
+                    const targetIdx = currentIds.indexOf(target.cellId);
+                    if (targetIdx !== -1) {
+                        currentIndex = targetIdx;
+                        nextStartTime = target.startTime;
+                        continue;
+                    }
+                }
+
+                if (!isNatural) {
+                    stoppedEarly = true;
+                    break;
+                }
+
+                currentIndex++;
             }
 
-            currentIndex++;
+            if (stoppedEarly) {
+                break;
+            }
         }
 
         if (currentPlayAllSession === thisSession) {
