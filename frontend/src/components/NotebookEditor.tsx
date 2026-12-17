@@ -253,13 +253,13 @@ export const NotebookEditor: React.FC<NotebookEditorProps> = ({
             </p>
             <div className="flex gap-4">
               <a
-                href="https://experts.speede.stream/licenses/privacy"
+                href="https://sargam.speede.stream/licenses/privacy"
                 className="hover:text-primary transition-colors"
               >
                 Privacy Policy
               </a>
               <a
-                href="https://experts.speede.stream/licenses/terms"
+                href="https://sargam.speede.stream/licenses/terms"
                 className="hover:text-primary transition-colors"
               >
                 Terms and Conditions

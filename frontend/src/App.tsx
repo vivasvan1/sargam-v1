@@ -176,7 +176,7 @@ function AuthGate({
 
           <div className="flex items-center justify-center gap-4 px-4 pt-4 text-xs text-muted-foreground">
             <a
-              href="https://experts.speede.stream/licenses/terms"
+              href="https://sargam.speede.stream/licenses/terms"
               target="_blank"
               rel="noopener noreferrer"
               className="transition-colors hover:text-foreground"
@@ -185,7 +185,7 @@ function AuthGate({
             </a>
             <span className="text-border">•</span>
             <a
-              href="https://experts.speede.stream/licenses/privacy"
+              href="https://sargam.speede.stream/licenses/privacy"
               target="_blank"
               rel="noopener noreferrer"
               className="transition-colors hover:text-foreground"
