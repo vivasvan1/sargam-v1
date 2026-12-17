@@ -4,14 +4,14 @@
       "src": "^/licenses/privacy$",
       "status": 308,
       "headers": {
-        "Location": "https://sargam.speede.stream/licenses/privacy"
+        "Location": "https://experts.speede.site/licenses/privacy"
       }
     },
     {
       "src": "^/licenses/terms$",
       "status": 308,
       "headers": {
-        "Location": "https://sargam.speede.stream/licenses/terms"
+        "Location": "https://experts.speede.site/licenses/terms"
       }
     },
     {
