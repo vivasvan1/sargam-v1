@@ -492,8 +492,10 @@ export const MusicVisualizer = memo(function MusicVisualizer({
         const line = displayLines[currentActiveIdx];
         const visualProgressOffset = calculateVisualProgressOffset(line, now);
 
-        // Use transform for smooth GPU animation
-        playheadRef.current.style.transform = `translateX(${visualProgressOffset * PIXELS_PER_SECOND}px)`;
+        const playheadX = visualProgressOffset * PIXELS_PER_SECOND;
+
+        // Use translate3d for smooth GPU compositor animation
+        playheadRef.current.style.transform = `translate3d(${playheadX}px, 0, 0)`;
 
         // 3. Handle Auto-scroll inside the loop, but don't fight user scrolling.
         if (
@@ -505,30 +507,17 @@ export const MusicVisualizer = memo(function MusicVisualizer({
             !hasWrappedLines ||
             scrollContainer.scrollWidth > scrollContainer.clientWidth + 5
           ) {
-            const playhead = playheadRef.current;
-            const lineContainer = playhead.closest('[style*="height"]'); // VisualizerLine container
+            const currentScroll = scrollContainer.scrollLeft;
+            const containerWidth = scrollContainer.clientWidth;
+            const relativeX = playheadX - currentScroll;
 
-            if (lineContainer) {
-              const playheadRect = playhead.getBoundingClientRect();
-              const containerRect = scrollContainer.getBoundingClientRect();
-              // Check: where is the playhead relative to the scroll container's view?
-              const relativeX = playheadRect.left - containerRect.left;
-
-              // If playhead > 90% of view width (scrolling forward)
-              if (relativeX > containerRect.width * 0.9) {
-                const currentScroll = scrollContainer.scrollLeft;
-                const targetScroll =
-                  currentScroll + relativeX - containerRect.width * 0.1;
-                scrollContainer.scrollLeft = targetScroll;
-              }
-              // If playhead < 5% of view width (scrolling backward or just jumped to a new line)
-              else if (relativeX < containerRect.width * 0.05) {
-                const currentScroll = scrollContainer.scrollLeft;
-                // Scroll back so playhead is at 10% from the left
-                const targetScroll =
-                  currentScroll + relativeX - containerRect.width * 0.1;
-                scrollContainer.scrollLeft = Math.max(0, targetScroll);
-              }
+            // If playhead > 90% of view width (scrolling forward)
+            if (relativeX > containerWidth * 0.9) {
+              scrollContainer.scrollLeft = playheadX - containerWidth * 0.1;
+            }
+            // If playhead < 5% of view width (scrolling backward or just jumped to a new line)
+            else if (relativeX < containerWidth * 0.05) {
+              scrollContainer.scrollLeft = Math.max(0, playheadX - containerWidth * 0.1);
             }
           }
         }

@@ -14,7 +14,8 @@ export const VisualizerPlayhead = forwardRef<
       ref={ref}
       className="absolute top-[-4px] bottom-[-4px] w-[2px] bg-primary z-20 pointer-events-none"
       style={{
-        transform: `translateX(${lineProgress * pixelsPerSecond}px)`,
+        transform: `translate3d(${lineProgress * pixelsPerSecond}px, 0, 0)`,
+        willChange: 'transform',
       }}
     >
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-2.5 h-2.5 bg-primary rounded-full" />
